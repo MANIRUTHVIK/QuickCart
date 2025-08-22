@@ -74,7 +74,7 @@ const OrderSummary = () => {
         setCartItems({});
         router.push("/order-placed");
       } else {
-        console.log(data);
+        // console.log(data);
         toast.error(data.message);
       }
     } catch (error) {

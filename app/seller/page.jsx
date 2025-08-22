@@ -7,7 +7,7 @@ import toast from "react-hot-toast";
 import axios from "axios";
 
 const AddProduct = () => {
-  const { getToken } = useAppContext();
+  const { getToken, router, user } = useAppContext();
   const [files, setFiles] = useState([]);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
@@ -40,6 +40,7 @@ const AddProduct = () => {
           "Content-Type": "multipart/form-data",
         },
       });
+
       if (data.success) {
         toast.success(data.message);
         setName("");

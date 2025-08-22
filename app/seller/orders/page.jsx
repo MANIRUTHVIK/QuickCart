@@ -9,7 +9,7 @@ import axios from "axios";
 import toast from "react-hot-toast";
 
 const Orders = () => {
-  const { currency, getToken, user } = useAppContext();
+  const { currency, getToken, user, router } = useAppContext();
 
   const [orders, setOrders] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -26,6 +26,7 @@ const Orders = () => {
         await setOrders(data.orders);
         setLoading(false);
       } else {
+        router.push("/");
         toast.error(data.message);
       }
     } catch (error) {

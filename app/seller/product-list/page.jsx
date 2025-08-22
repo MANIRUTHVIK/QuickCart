@@ -22,6 +22,10 @@ const ProductList = () => {
           Authorization: `Bearer ${token}`,
         },
       });
+      if (!user.publicMetadata.role === true) {
+        router.push("/");
+        toast.error("Unauthorized");
+      }
       if (data.success === true) {
         const products = await data.data;
         setProducts(products);

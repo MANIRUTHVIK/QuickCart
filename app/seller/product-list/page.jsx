@@ -1,6 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
-import { assets, productsDummyData } from "@/assets/assets";
+import { assets } from "@/assets/assets";
 import Image from "next/image";
 import { useAppContext } from "@/context/AppContext";
 import Footer from "@/components/seller/Footer";
@@ -13,6 +13,7 @@ const ProductList = () => {
 
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [deleteId, setDeleteId] = useState(null);
 
   const fetchSellerProduct = async () => {
     try {
@@ -27,8 +28,7 @@ const ProductList = () => {
         toast.error("Unauthorized");
       }
       if (data.success === true) {
-        const products = await data.data;
-        setProducts(products);
+        setProducts(data.data);
         setLoading(false);
       } else {
         toast.error(data.message);
@@ -39,10 +39,31 @@ const ProductList = () => {
   };
 
   useEffect(() => {
-    if (user) {
-      fetchSellerProduct();
-    }
+    if (user) fetchSellerProduct();
   }, [user]);
+
+  const handleDeleteProduct = async (id) => {
+    try {
+      const token = await getToken();
+      const { data } = await axios.delete("/api/product/delete", {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        params: { id },
+      });
+
+      if (data.success) {
+        toast.success("Product deleted successfully");
+
+        setProducts(products.filter((product) => product._id !== id));
+        setDeleteId(null);
+      } else {
+        toast.error(data.message);
+      }
+    } catch (error) {
+      toast.error(error.message);
+    }
+  };
 
   return (
     <div className="flex-1 min-h-screen flex flex-col justify-between">
@@ -50,9 +71,9 @@ const ProductList = () => {
         <Loading />
       ) : (
         <div className="w-full md:p-10 p-4">
-          <h2 className="pb-4 text-lg font-medium">All Product</h2>
+          <h2 className="pb-4 text-lg font-medium">All Products</h2>
           <div className="flex flex-col items-center max-w-4xl w-full overflow-hidden rounded-md bg-white border border-gray-500/20">
-            <table className=" table-fixed w-full overflow-hidden">
+            <table className="table-fixed w-full overflow-hidden">
               <thead className="text-gray-900 text-sm text-left">
                 <tr>
                   <th className="w-2/3 md:w-2/5 px-4 py-3 font-medium truncate">
@@ -64,6 +85,9 @@ const ProductList = () => {
                   <th className="px-4 py-3 font-medium truncate">Price</th>
                   <th className="px-4 py-3 font-medium truncate max-sm:hidden">
                     Action
+                  </th>
+                  <th className="px-4 py-3 font-medium truncate max-sm:hidden">
+                    Delete
                   </th>
                 </tr>
               </thead>
@@ -99,6 +123,14 @@ const ProductList = () => {
                         />
                       </button>
                     </td>
+                    <td className="px-4 py-3 max-sm:hidden">
+                      <button
+                        onClick={() => setDeleteId(product._id)}
+                        className="flex items-center gap-1 px-1.5 md:px-3.5  py-2 bg-red-600 text-white rounded-md"
+                      >
+                        <span className="hidden md:block">Delete</span>
+                      </button>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -106,7 +138,32 @@ const ProductList = () => {
           </div>
         </div>
       )}
+
       <Footer />
+
+      {deleteId && (
+        <div className="fixed inset-0 flex items-center justify-center bg-black/50 z-50">
+          <div className="bg-white p-6 rounded-md w-80 text-center">
+            <p className="mb-4">
+              Are you sure you want to delete this product?
+            </p>
+            <div className="flex justify-around">
+              <button
+                onClick={() => handleDeleteProduct(deleteId)}
+                className="px-4 py-2 bg-red-600 text-white rounded-md"
+              >
+                Yes, Delete
+              </button>
+              <button
+                onClick={() => setDeleteId(null)}
+                className="px-4 py-2 bg-gray-300 rounded-md"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
